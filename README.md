@@ -1,286 +1,226 @@
- Documentation du Projet — Uber Analytics Pro
-1. Vue d'ensemble
-Uber Analytics Pro est une application web d'intelligence mobilité développée avec Streamlit, destinée à analyser les données de courses Uber (VTC), prédire les comportements et optimiser les opérations. Elle cible quatre publics : entreprises de mobilité, chauffeurs, clients et gestionnaires de flotte.
+# 🚗 Uber Analytics Pro
 
-Élément	Valeur
-Framework UI	Streamlit (multi-pages)
-Langage	Python 3.x
-Thème	Blanc pur + dégradés bleu/violet (#2563eb → #7c3aed)
-IA conversationnelle	Google Gemini API (gemini-pro)
-ML	Scikit-learn (PCA, K-Means, Decision Tree, Random Forest)
-Visualisation	Plotly, Seaborn, Matplotlib
-Source de données	Data/MyUber1_ndhifa TOOL TOOL.xlsx
-2. Architecture des fichiers
-text
-projet/
-├── home.py                     # Point d'entrée : page d'accueil + login + présentation
+> Application web d'intelligence mobilité qui analyse les données de courses VTC, segmente les trajets, prédit les annulations et répond aux questions métier grâce à un assistant IA.
+
+![Python](https://img.shields.io/badge/Python-3.9+-3776AB?logo=python&logoColor=white)
+![Streamlit](https://img.shields.io/badge/Streamlit-FF4B4B?logo=streamlit&logoColor=white)
+![scikit-learn](https://img.shields.io/badge/scikit--learn-F7931E?logo=scikitlearn&logoColor=white)
+![Plotly](https://img.shields.io/badge/Plotly-3F4F75?logo=plotly&logoColor=white)
+![Gemini](https://img.shields.io/badge/Google%20Gemini-8E75B2?logo=googlegemini&logoColor=white)
+
+<!-- Ajouter ici une capture du dashboard : ![Aperçu](docs/screenshots/dashboard.png) -->
+
+---
+
+## 📑 Sommaire
+
+- [Aperçu](#-aperçu)
+- [Fonctionnalités](#-fonctionnalités)
+- [Démarrage rapide](#-démarrage-rapide)
+- [Structure du projet](#-structure-du-projet)
+- [Données](#-données)
+- [Modules d'analyse](#-modules-danalyse)
+- [Assistant IA](#-assistant-ia)
+- [Design](#-design)
+- [Feuille de route](#-feuille-de-route)
+- [Auteurs](#-auteurs)
+
+---
+
+## 🔍 Aperçu
+
+Uber Analytics Pro s'adresse à quatre publics :
+
+| Public | Ce que l'application leur apporte |
+|---|---|
+| 🏢 **Entreprises de mobilité** | Suivi des revenus, de la demande et des performances par ville |
+| 🚘 **Chauffeurs** | Indicateurs de performance, temps d'attente, taux d'acceptation |
+| 👤 **Clients** | Analyse de la satisfaction et de l'expérience de course |
+| 📋 **Gestionnaires de flotte** | Segmentation des courses et optimisation opérationnelle |
+
+---
+
+## ✨ Fonctionnalités
+
+- 🔐 **Authentification** : connexion et création de compte, pages protégées par session
+- 📊 **Dashboard KPI** : 8 indicateurs (trajets, revenus, clients actifs, satisfaction, chauffeurs en ligne, temps d'attente, taux d'acceptation, villes actives) avec filtre de période
+- 🧮 **ACP + K-Means** : réduction de dimension et segmentation des courses en 3 profils, biplot et projection 3D interactive
+- 🌳 **Classification supervisée** : arbre de décision vs Random Forest pour prédire l'origine d'une annulation (chauffeur ou client) — *en cours*
+- 🤖 **Assistant IA** : chatbot Google Gemini spécialisé en analytique mobilité, avec suggestions rapides et export JSON de la conversation
+- 📈 **Visualisations** : graphiques interactifs Plotly, Seaborn et Matplotlib
+
+---
+
+## 🚀 Démarrage rapide
+
+### 1. Cloner le dépôt
+
+```bash
+git clone https://github.com/<utilisateur>/uber-analytics-pro.git
+cd uber-analytics-pro
+```
+
+### 2. Installer les dépendances
+
+```bash
+python -m venv venv
+source venv/bin/activate        # Windows : venv\Scripts\activate
+pip install -r requirements.txt
+```
+
+<details>
+<summary>Contenu de <code>requirements.txt</code></summary>
+
+```text
+streamlit
+pandas
+numpy
+scikit-learn
+plotly
+seaborn
+matplotlib
+openpyxl
+google-generativeai
+```
+</details>
+
+### 3. Configurer la clé API Gemini
+
+Créer le fichier `.streamlit/secrets.toml` :
+
+```toml
+GEMINI_API_KEY = "votre_cle_ici"
+```
+
+> ⚠️ Ce fichier ne doit jamais être commité : ajoutez `.streamlit/secrets.toml` à votre `.gitignore`.
+
+### 4. Lancer l'application
+
+```bash
+streamlit run home.py
+```
+
+L'application s'ouvre sur `http://localhost:8501`.
+
+### Compte de démonstration
+
+| Utilisateur | Mot de passe |
+|---|---|
+| `admin` | `admin123` |
+
+---
+
+## 📁 Structure du projet
+
+```text
+uber-analytics-pro/
+├── home.py                    # Point d'entrée : accueil public + connexion
+├── requirements.txt
+├── .streamlit/
+│   └── secrets.toml           # Clé API (non versionnée)
 ├── Data/
 │   └── MyUber1_ndhifa TOOL TOOL.xlsx
 └── pages/
-    ├── auth_components.py      # Composant de login/inscription
-    ├── user_database.py        # Gestion utilisateurs (SQLite probablement)
-    ├── Acceuil.py              # Dashboard principal (KPIs, cibles, actions)
-    ├── Visualisation.py        # (non fourni) Visualisations de données
-    ├── ACP_H.py                # ACP + K-Means (segmentation)
-    ├── modeling.py             # (non fourni) Modélisation ML
-    ├── DT_S.py                 # Arbre de décision vs Random Forest (annulations)
-    ├── Ai_assistance.py        # Chatbot Gemini
-    └── settings.py             # (non fourni) Paramètres
-Flux de navigation
-text
-home.py (non connecté)
-   └─> auth_components.login_page()
-         └─> si succès → session_state["logged_in"] = True
-               └─> st.switch_page("pages/Acceuil.py")
+    ├── auth_components.py     # Formulaires de connexion / inscription
+    ├── user_database.py       # Gestion des utilisateurs
+    ├── Acceuil.py             # Dashboard principal (KPI, cibles, actions rapides)
+    ├── Visualisation.py       # Visualisations exploratoires
+    ├── ACP_H.py               # ACP + K-Means
+    ├── modeling.py            # Modélisation ML
+    ├── DT_S.py                # Arbre de décision vs Random Forest
+    ├── Ai_assistance.py       # Assistant IA Gemini
+    └── settings.py            # Paramètres
+```
 
-pages/*.py (connecté)
-   ├─> Sidebar commune : carte utilisateur, bouton déconnexion, menu navigation
-   └─> Contenu spécifique à chaque page
-3. Système d'authentification
-3.1 Composant auth_components.py
-Deux onglets Streamlit : Connexion et Création de compte.
+### Navigation
 
-Connexion : champs username + password → UserDatabase().login_user()
+```text
+home.py ──(connexion réussie)──► pages/Acceuil.py
+                                     │
+            ┌──────────────┬─────────┼──────────────┬──────────────┐
+            ▼              ▼         ▼              ▼              ▼
+     Visualisation      ACP_H      DT_S       Ai_assistance    settings
+```
 
-Inscription : full_name, email, username, password + confirmation, validation (champs remplis, mots de passe identiques, longueur ≥ 6) → UserDatabase().register_user()
+Toutes les pages partagent une sidebar commune (carte utilisateur, menu, déconnexion) et vérifient `st.session_state["logged_in"]` avant d'afficher leur contenu.
 
-Compte démo : admin / admin123
+---
 
-3.2 Session (st.session_state)
-Clé	Type	Rôle
-logged_in	bool	Verrou d'accès aux pages
-username	str	Identifiant de session
-chat_history	list[dict]	Historique du chatbot
-gemini_model	str	Modèle Gemini sélectionné
-thinking	bool	Indicateur de génération IA
-message_count	int	Compteur de requêtes IA
-Chaque page protégée commence par :
+## 🗂 Données
 
-python
-if not st.session_state.get("logged_in", False):
-    st.warning("🔒 Veuillez vous connecter...")
-    st.stop()
-La déconnexion vide toutes les clés de session_state puis st.rerun().
+Source : `Data/MyUber1_ndhifa TOOL TOOL.xlsx`
 
-3.3 Base utilisateurs — user_database.py (non fourni)
-API utilisée par les autres modules :
+| Variable | Signification |
+|---|---|
+| `Avg VTAT` | Temps moyen d'arrivée du véhicule |
+| `Avg CTAT` | Temps moyen de trajet client |
+| `Booking Value` | Montant de la course |
+| `Ride Distance` | Distance parcourue |
+| `Driver Ratings` | Note attribuée au chauffeur |
+| `Customer Rating` | Note attribuée au client |
 
-UserDatabase().login_user(username, password) -> (bool, message)
+**Prétraitement** : suppression des valeurs manquantes, standardisation (`StandardScaler`), mise en cache avec `@st.cache_data`.
 
-UserDatabase().register_user(username, password, full_name, email) -> (bool, message)
+---
 
-UserDatabase().get_user_info(username) -> dict avec les clés full_name, email, role, created_at
+## 🧪 Modules d'analyse
 
-⚠️ Tous les appels sont entourés de try/except avec un dictionnaire de secours, ce qui rend l'app fonctionnelle même sans la base.
+### ACP + K-Means (`ACP_H.py`)
 
-4. Description détaillée des pages
-4.1 home.py — Page d'accueil publique
-Hero section : logo animé (flottement CSS), titre en dégradé, sous-titre.
+1. Standardisation des 6 variables
+2. ACP complète puis conservation de **3 composantes** (critère de Kaiser, λ ≥ 1)
+3. K-Means avec **K = 3** (`random_state=42`, `n_init=10`)
 
-Formulaire de login intégré (login_page()).
+| Visualisation | Description |
+|---|---|
+| Scree plot | Valeurs propres, variance expliquée et cumulée |
+| Biplot | PC1 × PC2, points colorés par cluster + vecteurs des variables |
+| Projection 3D | Nuage interactif PC1 × PC2 × PC3 |
+| Profil des clusters | Moyenne, min, max par segment + interprétation métier |
 
-Section fonctionnalités : grille de 6 cartes glassmorphism (Analytics, IA, Visualisations, Performance, Sécurité, Cloud).
+### Arbre de décision vs Random Forest (`DT_S.py`)
 
-Redirection : si logged_in → st.switch_page("pages/Acceuil.py").
+Objectif : prédire si une annulation provient du **chauffeur** ou du **client**, puis comparer les deux modèles (accuracy, matrice de confusion, visualisation de l'arbre). *Module en cours de finalisation.*
 
-Style : animations @keyframes float, backdrop-filter: blur(10px).
+---
 
-4.2 pages/Acceuil.py — Dashboard principal
-Sidebar : logo, carte utilisateur (avatar, nom, email, statut « En ligne », rôle), déconnexion, menu de navigation, mini-stats (98% dispo, 24/7 support, 99.9% uptime).
+## 🤖 Assistant IA
 
-Contenu :
+Chatbot basé sur **Google Gemini**, orienté analytique mobilité.
 
-Header : titre dégradé, message de bienvenue personnalisé, sélecteur de période (Aujourd'hui / 7j / 30j / Trimestre), bouton actualiser.
+- Choix du modèle, de la `temperature` (défaut 0.7) et de `max_output_tokens` (défaut 1024)
+- Prompt système métier : réponses structurées en 🎯 Insight · 📋 Actions · 📈 KPI
+- Contexte conversationnel (6 derniers messages)
+- 8 suggestions rapides : optimiser les revenus, prédire la demande, réduire l'attente…
+- Gestion des erreurs : quota, clé invalide, filtres de sécurité, timeout
+- Export de la conversation au format JSON
 
-Cibles principales (4 cartes) : Entreprises de mobilité, Chauffeurs, Clients, Gestionnaires.
+---
 
-KPIs temps réel (8 cartes en 2 rangées) :
+## 🎨 Design
 
-Trajets quotidiens 12.8K (+12.5%), Revenue $124.8K (+8.2%), Clients actifs 4.8K (+3.7%), Satisfaction 4.8★
+- Thème blanc avec dégradé bleu → violet (`#2563eb` → `#7c3aed`)
+- Police **Inter**, cartes avec effet de survol, grilles responsives
+- Palette des clusters : 🔵 `#2563EB` · 🟢 `#10B981` · 🟠 `#F59E0B`
 
-Chauffeurs online 1.2K, Temps d'attente 4.2min (−8.1%), Taux d'acceptation 96.7%, Villes actives 24
+---
 
-Fonctionnalités : Analytics avancés, AI Assistance, Performance.
+## 🗺 Feuille de route
 
-Actions rapides : boutons vers pages d'analyse, visualisation, assistant IA, paramètres.
+- [ ] Finaliser `DT_S.py` (split train/test, entraînement, évaluation)
+- [ ] Centraliser les chemins de pages dans un dictionnaire unique
+- [ ] Factoriser le CSS dans un module `styles.py`
+- [ ] Remplacer les `except:` nus par des exceptions nommées avec logs
+- [ ] Ajouter des tests sur le prétraitement et le pipeline ACP / K-Means
+- [ ] Persister l'historique du chat en base
+- [ ] Internationalisation FR / EN
 
-Footer : infos utilisateur, heure de session, déconnexion.
+---
 
-🔎 Incohérence à corriger : les boutons d'action rapide pointent vers overview.py, visualisation.py (minuscule), 3_🤖_AI_Assistance.py, 4_⚙️_Settings.py, alors que la sidebar pointe vers Visualisation.py, Ai_assistance.py, settings.py. Il faut unifier les chemins (voir §9).
+## 👥 Auteurs
 
-4.3 pages/ACP_H.py — Analyse en Composantes Principales + K-Means
-Objectif : réduire la dimensionnalité et segmenter les courses en clusters.
+- **<Nom Prénom>** — [GitHub](https://github.com/<utilisateur>)
 
-Variables utilisées (6 features) :
-Avg VTAT, Avg CTAT, Booking Value, Ride Distance, Driver Ratings, Customer Rating
+---
 
-Pipeline :
-
-load_and_preprocess_data() (mise en cache) : lecture Excel → sélection des features → suppression des NaN → StandardScaler.
-
-perform_pca_and_kmeans() (mise en cache) :
-
-PCA complète (6 composantes) pour les valeurs propres,
-
-PCA à 3 composantes retenues (critère de Kaiser λ ≥ 1),
-
-K-Means K=3 (random_state=42, n_init=10),
-
-Calcul des loadings (corrélations variables/composantes).
-
-Visualisations :
-
-Section	Contenu
-Métriques ACP	Tableau valeurs propres, variance expliquée et cumulée + Scree Plot (barres, ligne λ=1)
-Carte factorielle	Biplot PC1 vs PC2 : nuage de points coloré par cluster + flèches des variables + annotations
-Projection 3D	Scatter 3D Plotly sur PC1, PC2, PC3 coloré par cluster
-Résumé clusters	Tableau descriptif (moyenne/min/max par cluster) + interprétation métier des 3 segments
-Palette : #2563EB (cluster 0), #10B981 (cluster 1), #F59E0B (cluster 2).
-
-4.4 pages/Ai_assistance.py — Assistant IA Gemini
-Rôle : chatbot expert en analytique Uber.
-
-Configuration :
-
-Clé API codée en dur (GEMINI_API_KEY).
-
-genai.configure() puis genai.list_models() pour peupler le sélecteur de modèle.
-
-Paramètres avancés : temperature (0–1, défaut 0.7), max_output_tokens (100–2048, défaut 1024).
-
-safety_settings : blocage medium+ sur harcèlement, haine, sexuel, dangereux.
-
-Fonctions clés :
-
-initialize_gemini_model() → GenerativeModel avec fallback sur gemini-pro.
-
-call_gemini_api(user_message, chat_history) → construit un system prompt métier (insights, actions, KPI), injecte les 6 derniers messages d'historique, appelle model.generate_content(). Gestion d'erreurs : quota, clé API, sécurité, timeout, 404.
-
-format_gemini_response(text) → ajoute emojis de section (🎯 Insight, 📋 Actions, 📈 KPI…).
-
-UI :
-
-8 suggestions rapides en grille (optimiser revenus, performance chauffeurs, prédire la demande, segmenter, réduire l'attente, satisfaction, revenue par zone, rapport analytics).
-
-Zone de chat scrollable avec messages utilisateur (dégradé bleu) et IA (gris clair + avatar 🤖).
-
-Indicateur de frappe animé (3 points).
-
-Export de la conversation en JSON téléchargeable.
-
-Statistiques : nombre de messages, compteur de session.
-
-⚠️ Faute de frappe détectée : dans la carte « Google Gemini Pro », la balise </div> est suivie de na (caractères parasites) → à corriger.
-
-4.5 pages/DT_S.py — Arbre de décision vs Random Forest (fichier incomplet)
-Objectif annoncé : prédire si l'annulation vient du chauffeur ou du client.
-
-Éléments présents : upload Excel via sidebar, imports (DecisionTreeClassifier, RandomForestClassifier, accuracy_score, confusion_matrix, LabelEncoder, plot_tree).
-
-⚠️ Le fichier est tronqué : la fonction load_and_clean_data s'arrête au commentaire « MODIFICATION I ». La documentation de cette page reste donc partielle. Il faut compléter le pipeline : encodage de la cible, split train/test, entraînement, matrice de confusion, comparaison des scores, plot_tree.
-
-4.6 Pages non fournies
-Visualisation.py, modeling.py, settings.py sont référencées dans les menus mais leur code n'est pas inclus dans les fichiers transmis. À documenter une fois disponibles.
-
-5. Design System (CSS partagé)
-Chaque page réplique un bloc <style> cohérent :
-
-Composant	Style
-.main-header	Dégradé de texte bleu→violet, 2.8rem, poids 800
-.section-header	Soulignement dégradé animé (pseudo-élément ::after)
-.metric-card	Carte blanche, bord 1px #e5e7eb, barre colorée supérieure, hover translateY(-5px)
-.user-info-card	Fond #f8fafc→#f1f5f9, radius 16px
-.positive / .negative	Badges verts / rouges (KPI)
-.stButton	Dégradé bleu→violet, radius 12px, ombre au hover
-.divider	Ligne dégradée transparente→gris→transparente
-Police : Inter avec fallbacks système.
-Cohérence visuelle : toutes les pages partagent la même sidebar (logo, carte utilisateur, navigation, déconnexion).
-
-6. Gestion des données
-6.1 Source
-Fichier Excel Data/MyUber1_ndhifa TOOL TOOL.xlsx (chemin relatif au dossier de l'app).
-
-6.2 Features analytiques
-Variable	Signification	Usage
-Avg VTAT	Temps d'attente moyen (Vehicle Time to Arrival)	ACP, segmentation
-Avg CTAT	Temps de trajet moyen (Customer Time to Arrival)	ACP, segmentation
-Booking Value	Montant de la course	ACP, revenus
-Ride Distance	Distance parcourue	ACP
-Driver Ratings	Note chauffeur	ACP, satisfaction
-Customer Rating	Note client	ACP, satisfaction
-6.3 Prétraitement
-Suppression des lignes avec valeurs manquantes sur les features.
-
-StandardScaler (centrage-réduction) indispensable avant ACP.
-
-@st.cache_data sur le chargement et le pipeline PCA/KMeans pour éviter les recalculs.
-
-7. Bonnes pratiques observées
-✅ Séparation UI / logique (fonctions dédiées par section : display_pca_metrics, display_factor_map, etc.).
-
-✅ Mise en cache des traitements coûteux.
-
-✅ Gestion d'erreurs robuste (imports, fichiers, API).
-
-✅ Protection des pages par vérification de session.
-
-✅ Design system cohérent et responsive (grilles CSS auto-fit).
-
-✅ Feedback utilisateur (spinners, indicateur de frappe, messages d'erreur explicites).
-
-8. Problèmes de sécurité & qualité à corriger
-Priorité	Problème	Recommandation
-🔴 Critique	Clé API Gemini en clair dans Ai_assistance.py	Déplacer dans .env / st.secrets, révoquer la clé exposée
-🔴 Critique	Mots de passe : mécanisme de hachage inconnu (user_database.py absent)	Vérifier l'usage de bcrypt/hashlib + sel
-🟠 Moyen	except: nus (sans exception nommée) dans Acceuil.py et ACP_H.py	Spécifier except Exception as e: et logger
-🟠 Moyen	Chemins de pages incohérents (casse, préfixes numériques)	Unifier via une constante PAGES = {...}
-🟠 Moyen	DT_S.py incomplet	Compléter le pipeline ML
-🟡 Mineur	Caractères parasites na dans Ai_assistance.py	Supprimer
-🟡 Mineur	CSS dupliqué sur chaque page	Factoriser dans un module styles.py importé
-🟡 Mineur	setInterval(scrollToBottom, 500) en JS	Remplacer par un scroll déclenché sur événement
-9. Guide d'installation et d'exécution
-Prérequis
-bash
-pip install streamlit pandas numpy scikit-learn plotly seaborn matplotlib \
-            google-generativeai openpyxl
-Arborescence attendue
-Placer home.py à la racine, les pages dans pages/, le fichier Excel dans Data/.
-
-Lancement
-bash
-streamlit run home.py
-Configuration recommandée (.streamlit/secrets.toml)
-toml
-GEMINI_API_KEY = "votre_cle_ici"
-Puis dans le code :
-
-python
-GEMINI_API_KEY = st.secrets["GEMINI_API_KEY"]
-Identifiants de démonstration
-Utilisateur : admin — Mot de passe : admin123
-
-10. Feuille de route suggérée
-Sécuriser : externaliser la clé API, auditer user_database.py.
-
-Compléter DT_S.py et documenter Visualisation.py, modeling.py, settings.py.
-
-Unifier la navigation (dictionnaire central des pages).
-
-Factoriser le CSS dans components/styles.py.
-
-Ajouter des tests sur les fonctions de prétraitement et le pipeline PCA/KMeans.
-
-Persister l'historique de chat en base pour reprise de session.
-
-Internationaliser les libellés (FR/EN) si l'outil doit être déployé au-delà du marché francophone.
-
-11. Résumé exécutif
-Uber Analytics Pro est une plateforme Streamlit complète et esthétiquement soignée qui combine :
-
-un dashboard KPI orienté métier (4 cibles, 8 indicateurs),
-
-une analyse non supervisée (ACP + K-Means) pour segmenter les courses en 3 profils,
-
-un assistant IA Gemini contextualisé au domaine de la mobilité,
-
-et un module de classification supervisée (arbre/RF) en cours de finalisation.
+<p align="center">Fait avec ❤️ et Streamlit</p>
