@@ -215,12 +215,4 @@ Chatbot basé sur **Google Gemini**, orienté analytique mobilité.
 - [ ] Persister l'historique du chat en base
 - [ ] Internationalisation FR / EN
 
----
 
-## 👥 Auteurs
-
-- **<Nom Prénom>** — [GitHub](https://github.com/<utilisateur>)
-
----
-
-<p align="center">Fait avec ❤️ et Streamlit</p>
