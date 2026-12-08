@@ -1,0 +1,21 @@
+[server]
+# Désactiver le file watcher pour cacher les fichiers sources
+fileWatcherType = "none"
+
+# Cacher le menu Hamburger (en haut à droite)
+enableCORS = false
+
+# Empêcher la navigation automatique
+enableXsrfProtection = true
+
+[browser]
+# Spécifier quelle page ouvrir par défaut
+gatherUsageStats = false
+
+[runner]
+# Désactiver l'affichage des fichiers
+magicEnabled = false
+
+[client]
+# Cacher la barre latérale par défaut
+showSidebarNavigation = falses
